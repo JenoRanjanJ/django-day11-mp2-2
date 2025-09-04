@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h2>{{ course.title }}</h2>
+                <p class="text-muted">Instructor: {{ course.instructor.get_full_name }}</p>
+                <p>{{ course.description }}</p>
+                <h4>Course Content</h4>
+                <div class="list-group">
+                    {% for module in course.modules.all %}
+                    <div class="list-group-item">
+                        <h5>{{ module.title }}</h5>
+                        <ul class="list-unstyled">
+                            {% for lesson in module.lessons.all %}
+                            <li>{{ lesson.title }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h4>Course Details</h4>
+                <p><strong>Price:</strong> ${{ course.price }}</p>
+                <p><strong>Created:</strong> {{ course.created_at|date }}</p>
+                
+                {% if user.is_authenticated %}
+                    {% if is_enrolled %}
+                        <div class="alert alert-success">You are enrolled in this course</div>
+                        <a href="#" class="btn btn-success w-100">Continue Learning</a>
+                    {% else %}
+                        <a href="{% url 'enroll_course' course.id %}" class="btn btn-primary w-100">Enroll Now</a>
+                    {% endif %}
+                {% else %}
+                    <p>Please <a href="{% url 'login' %}">login</a> to enroll in this course.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
